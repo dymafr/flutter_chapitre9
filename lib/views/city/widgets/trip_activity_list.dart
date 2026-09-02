@@ -1,35 +1,40 @@
 import 'package:flutter/material.dart';
+
 import '../../../models/activity.model.dart';
 
 class TripActivityList extends StatelessWidget {
-  final List<Activity> activities;
-  final Function deleteTripActivity;
+  const TripActivityList({
+    super.key,
+    required this.activities,
+    required this.onDelete,
+  });
 
-  const TripActivityList(
-      {super.key, required this.activities, required this.deleteTripActivity});
+  final List<Activity> activities;
+  final ValueChanged<String> onDelete;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      itemCount: activities.length,
       itemBuilder: (context, index) {
-        var activity = activities[index];
+        final activity = activities[index];
+        final activityId = activity.id;
+
         return Card(
           child: ListTile(
-            leading: CircleAvatar(
-              backgroundImage: AssetImage(activity.image),
-            ),
+            leading: CircleAvatar(backgroundImage: AssetImage(activity.image)),
             title: Text(activity.name),
             trailing: IconButton(
-              icon: const Icon(
+              tooltip: 'Retirer ${activity.name} du voyage',
+              icon: Icon(
                 Icons.delete,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               ),
-              onPressed: () => deleteTripActivity(activity.id),
+              onPressed: activityId == null ? null : () => onDelete(activityId),
             ),
           ),
         );
       },
-      itemCount: activities.length,
     );
   }
 }

@@ -9,23 +9,21 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  List cities = [
+  final List<Map<String, Object>> cities = [
     {'name': 'Paris', 'image': 'assets/images/paris.jpg', 'checked': false},
     {'name': 'Lyon', 'image': 'assets/images/lyon.jpg', 'checked': false},
     {'name': 'Nice', 'image': 'assets/images/nice.jpg', 'checked': false},
   ];
 
-  void switchChecked(city) {
-    var index = cities.indexOf(city);
+  void switchChecked(Map<String, Object> city) {
+    final index = cities.indexOf(city);
     setState(() {
-      cities[index]['checked'] = !cities[index]['checked'];
+      cities[index]['checked'] = !(cities[index]['checked'] as bool);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    cities.map((city) => print(city));
-
     return Scaffold(
       appBar: AppBar(
         leading: const Icon(Icons.home),
@@ -37,12 +35,14 @@ class _HomeState extends State<Home> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: cities
-              .map((city) => CityCard(
-                    name: city['name'],
-                    image: city['image'],
-                    checked: city['checked'],
-                    updateChecked: () => switchChecked(city),
-                  ))
+              .map(
+                (city) => CityCard(
+                  name: city['name'] as String,
+                  image: city['image'] as String,
+                  checked: city['checked'] as bool,
+                  updateChecked: () => switchChecked(city),
+                ),
+              )
               .toList(),
         ),
       ),

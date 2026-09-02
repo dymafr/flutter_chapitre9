@@ -1,30 +1,16 @@
 import 'package:flutter/material.dart';
-import 'widgets/trip_activity_list.dart';
-import 'widgets/activity_list.dart';
-import 'widgets/trip_overview.dart';
-import '../../data/data.dart' as data;
+
 import '../../models/activity.model.dart';
 import '../../models/trip.model.dart';
+import '../../widgets/data.dart';
+import 'toggle_activity.dart';
+import 'widgets/activity_list.dart';
+import 'widgets/responsive_travel_layout.dart';
+import 'widgets/trip_activity_list.dart';
+import 'widgets/trip_overview.dart';
 
 class City extends StatefulWidget {
-  final List<Activity> activities = data.activities;
-
-  City({super.key});
-
-  showContext({required BuildContext context, required List<Widget> children}) {
-    final orientation = MediaQuery.of(context).orientation;
-
-    if (orientation == Orientation.landscape) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      );
-    } else {
-      return Column(
-        children: children,
-      );
-    }
-  }
+  const City({super.key});
 
   @override
   State<City> createState() => _CityState();
@@ -32,48 +18,66 @@ class City extends StatefulWidget {
 
 class _CityState extends State<City> {
   late Trip mytrip;
-  late int index;
   late List<Activity> activities;
+
+  late int _selectedIndex;
 
   @override
   void initState() {
     super.initState();
     mytrip = Trip(activities: [], city: 'Paris', date: null);
-    index = 0;
+    _selectedIndex = 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    activities = Data.of(context).activities;
+  }
+
+  void _selectDestination(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   List<Activity> get tripActivities {
-    return widget.activities
-        .where((activity) => mytrip.activities.contains(activity.id))
-        .toList();
+    return activities.where((activity) {
+      final activityId = activity.id;
+      return activityId != null && mytrip.activities.contains(activityId);
+    }).toList();
   }
 
-  void setDate() {
-    showDatePicker(
+  Future<void> setDate() async {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+    final DateTime lastDate = DateTime(today.year + 2, 12, 31);
+    final DateTime? currentTripDate = mytrip.date;
+    final DateTime? normalizedTripDate = currentTripDate == null
+        ? null
+        : DateUtils.dateOnly(currentTripDate);
+    final DateTime initialDate =
+        normalizedTripDate == null ||
+            normalizedTripDate.isBefore(today) ||
+            normalizedTripDate.isAfter(lastDate)
+        ? today
+        : normalizedTripDate;
+
+    final DateTime? selectedDate = await showDatePicker(
       context: context,
-      firstDate: DateTime.now(),
-      initialDate: DateTime.now().add(const Duration(days: 1)),
-      lastDate: DateTime(2030),
-    ).then((newDate) {
-      if (newDate != null) {
-        setState(() {
-          mytrip.date = newDate;
-        });
-      }
+      initialDate: initialDate,
+      firstDate: today,
+      lastDate: lastDate,
+    );
+    if (!mounted || selectedDate == null) return;
+
+    setState(() {
+      mytrip.date = selectedDate;
     });
   }
 
-  void switchIndex(newIndex) {
+  void toggleActivity(String activityId) {
     setState(() {
-      index = newIndex;
-    });
-  }
-
-  void toggleActivity(String id) {
-    setState(() {
-      mytrip.activities.contains(id)
-          ? mytrip.activities.remove(id)
-          : mytrip.activities.add(id);
+      toggleActivityId(mytrip.activities, activityId);
     });
   }
 
@@ -89,46 +93,32 @@ class _CityState extends State<City> {
       appBar: AppBar(
         leading: const Icon(Icons.chevron_left),
         title: const Text('Organisation du voyage'),
-        actions: const <Widget>[
-          Icon(Icons.more_vert),
-        ],
+        actions: const <Widget>[Icon(Icons.more_vert)],
       ),
-      body: Container(
-        child: widget.showContext(
-          context: context,
-          children: <Widget>[
-            TripOverview(
-              mytrip: mytrip,
-              setDate: setDate,
-            ),
-            Expanded(
-              child: index == 0
-                  ? ActivityList(
-                activities: widget.activities,
-                selectedActivities: mytrip.activities,
-                toggleActivity: toggleActivity,
+      body: ResponsiveTravelLayout(
+        summary: TripOverview(mytrip: mytrip, setDate: setDate),
+        activities: _selectedIndex == 0
+            ? ActivityList(
+                activities: activities,
+                selectedActivityIds: mytrip.activities,
+                onToggle: toggleActivity,
               )
-                  : TripActivityList(
+            : TripActivityList(
                 activities: tripActivities,
-                deleteTripActivity: deleteTripActivity,
+                onDelete: deleteTripActivity,
               ),
-            )
-          ],
-        ),
       ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: index,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.map),
-            label: 'Découverte',
-          ),
+        currentIndex: _selectedIndex,
+        onTap: _selectDestination,
+        selectedItemColor: Theme.of(context).colorScheme.primary,
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Découverte'),
           BottomNavigationBarItem(
             icon: Icon(Icons.stars),
             label: 'Mes activités',
-          )
+          ),
         ],
-        onTap: switchIndex,
       ),
     );
   }

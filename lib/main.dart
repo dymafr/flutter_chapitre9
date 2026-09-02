@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+
+import 'data/data.dart' as data;
 import 'views/city/city.dart';
+import 'widgets/data.dart';
 
 void main() => runApp(const DymaTrip());
 
 class DymaTrip extends StatelessWidget {
   const DymaTrip({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: City(),
+      home: Data(activities: data.activities, child: const City()),
     );
   }
 }

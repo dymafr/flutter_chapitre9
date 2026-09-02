@@ -1,22 +1,24 @@
-import 'package:flutter/material.dart';
-import '../data/data.dart' as data;
+import 'package:flutter/widgets.dart';
+
 import '../models/activity.model.dart';
 
 class Data extends InheritedWidget {
-  final List<Activity> activities = data.activities;
+  const Data({required this.activities, required super.child, super.key});
 
-  Data({super.key, required super.child});
+  final List<Activity> activities;
 
   static Data? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<Data>();
   }
 
   static Data of(BuildContext context) {
-    final Data? result = maybeOf(context);
-    assert(result != null, 'No Data found in context');
+    final result = maybeOf(context);
+    assert(result != null, 'Aucun Data trouvé dans ce contexte');
     return result!;
   }
 
   @override
-  bool updateShouldNotify(Data oldWidget) => true;
+  bool updateShouldNotify(Data oldWidget) {
+    return activities != oldWidget.activities;
+  }
 }
