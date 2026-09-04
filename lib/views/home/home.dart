@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../widgets/city_card.dart';
+
+import 'widgets/city_card.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -9,16 +10,16 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final List<Map<String, Object>> cities = [
+  List cities = [
     {'name': 'Paris', 'image': 'assets/images/paris.jpg', 'checked': false},
     {'name': 'Lyon', 'image': 'assets/images/lyon.jpg', 'checked': false},
     {'name': 'Nice', 'image': 'assets/images/nice.jpg', 'checked': false},
   ];
 
-  void switchChecked(Map<String, Object> city) {
-    final index = cities.indexOf(city);
+  void switchChecked(Map city) {
+    var index = cities.indexOf(city);
     setState(() {
-      cities[index]['checked'] = !(cities[index]['checked'] as bool);
+      cities[index]['checked'] = !cities[index]['checked'];
     });
   }
 
@@ -37,9 +38,9 @@ class _HomeState extends State<Home> {
           children: cities
               .map(
                 (city) => CityCard(
-                  name: city['name'] as String,
-                  image: city['image'] as String,
-                  checked: city['checked'] as bool,
+                  name: city['name'],
+                  image: city['image'],
+                  checked: city['checked'],
                   updateChecked: () => switchChecked(city),
                 ),
               )

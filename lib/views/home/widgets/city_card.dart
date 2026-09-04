@@ -18,6 +18,7 @@ class CityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 5,
+      clipBehavior: Clip.antiAlias,
       child: SizedBox(
         height: 150,
         child: Stack(
